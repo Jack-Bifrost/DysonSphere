@@ -1,0 +1,148 @@
+# DysonSphere
+
+A self-hosted workspace where you think, learn and build with AI agents. Conversations are temporary. What you choose to keep becomes a knowledge base that belongs to you.
+
+> **Status: design stage.** There is nothing to install yet. This README describes what we intend to build, and it will change.
+
+## Why
+
+Many people now use AI agents to study, plan, research and build. The tools they use are organized around conversations: a growing list of old chats, with memory added on the side. The useful part (a decision, a lesson learned, the point where you stopped) ends up buried in the noise.
+
+DysonSphere turns this around. Your knowledge is at the center, like a star. Agents and projects orbit around it and draw from it. Conversations are only the place where the work happens.
+
+One test guides every design choice:
+
+> If you deleted every conversation, everything you chose to keep should still be there, and you should be able to pick up where you left off.
+
+## Principles
+
+- **Conversations are temporary.** Think out loud, change your mind, go off topic. Nothing needs tidying up afterwards.
+- **Memory is intentional.** Agents can read your knowledge at any time, but they write to it only when you ask.
+- **Work is persistent.** Code, documents and other files live in your project folders, not in a chat.
+- **Knowledge is yours.** It is plain Markdown in a Git repository. You can read it, edit it and move it without DysonSphere.
+- **Agents are replaceable.** Changing model or provider should not mean starting again.
+
+## How it will work
+
+### Conversations
+
+Open a chat with a single agent to ask a question, do some research or work on a project. When you close it, it is gone.
+
+### Jam Sessions
+
+A Jam Session is a conversation with several agents at once. By default everyone takes part: each agent forms its own opinion, then you get one combined answer that says where they disagree. You can still address a single agent by name.
+
+When a Jam works on files, one agent makes the changes and the others review them.
+
+### Memory
+
+Agents never save memories on their own initiative. You decide when, with a command or by simply asking.
+
+| Command | What it does |
+|---|---|
+| `/update-memories` | Saves what was decided, corrects outdated notes and shows you the changes, with undo |
+| `/resume <topic>` | Reads the notes, checks the actual state of the project and suggests the next step |
+| `/tidy-memories` | Finds duplicates, stale notes and broken links, and fixes them only after you approve |
+
+You can be specific: `/update-memories only the decision about the database`.
+
+The rule should be enforced by the server, not just requested in a prompt: outside these commands, agents get read-only access to your knowledge.
+
+### Knowledge map
+
+A visual map of what you know, grouped into areas with their own icons and colors: learning paths, projects, decisions, references. Open a project to see its notes, how they connect and where you left off, then resume it in a chat or a Jam Session.
+
+The map is generated from the Markdown files. There is no separate database to keep in sync.
+
+### Example: a course that lasts months
+
+You study a subject with your agents over dozens of conversations. You ask questions, make mistakes and have exercises corrected. At the end of each session you run `/update-memories`.
+
+Months later there is no chat history to search. You have the chapters, the exercises, the corrections and the next step. Any agent can continue from there, including one that was not part of the earlier conversations.
+
+## What stays and what goes
+
+| | Where it lives | How long it lasts |
+|---|---|---|
+| Conversations | Server, temporarily | Until you close them |
+| Reminders and work in progress | Server | Until completed |
+| Code and documents | Your project folders | Until you delete them |
+| Knowledge | Markdown files in Git | Until you change or remove it |
+
+Some limits to be clear about:
+
+- "Temporary" describes what DysonSphere stores. AI providers have their own retention policies.
+- An open conversation may need a temporary local copy so that it can survive a crash. It should be deleted when you close the conversation.
+- Git keeps history, so a deleted note can still be found in older commits.
+- If you close a conversation after changing files without updating your memories, DysonSphere should warn you once. It should never save anything silently.
+
+## Architecture
+
+One application, two ways to run it:
+
+- **Standalone:** server and client on the same computer.
+- **Self-hosted:** the server runs on an always-on machine, such as a Raspberry Pi, and you connect from your computer, phone or tablet.
+
+```text
+   Desktop      Phone      Tablet
+      |           |           |
+      +-----------+-----------+
+                  |
+          DysonSphere server
+                  |
+      +-----------+-----------+
+      |           |           |
+    Agents    Knowledge    Projects
+             (Markdown + Git)
+```
+
+The first supported agents will be Claude Code and Codex. You install them and sign in to them yourself, with your own accounts. DysonSphere does not handle those logins.
+
+## Security
+
+Agents can run commands on the machine that hosts the server, so access to DysonSphere means access to that machine. The planned defaults are:
+
+- The server listens only on the local machine until you change it.
+- Other devices must be paired explicitly, over a private network such as Tailscale.
+- Sensitive actions ask for approval.
+- One server is meant for one person. Multiple users are out of scope for now.
+
+Do not expose the server directly to the internet.
+
+## Roadmap
+
+1. **Knowledge:** note format, `/update-memories`, `/resume` and `/tidy-memories`, usable from existing agents.
+2. **Map:** browse areas, projects and notes, and resume from any of them.
+3. **Conversations:** temporary chats and Jam Sessions with Claude Code and Codex, on desktop and mobile.
+4. **Actions:** reminders and automations.
+5. **Later:** more agents, local models, work spread across several computers, voice.
+
+The first versions will suit people who already use command-line agents. Making installation easy for everyone else is a goal, not something we can promise at the start.
+
+## What it is not
+
+- An AI model. It works with agents you already use.
+- A full development environment. Coding is one activity among others.
+- An automatic recorder of everything you say.
+
+## Related projects
+
+Several projects explore parts of this idea and are worth a look:
+
+- [Perenna](https://github.com/scarletkc/Perenna): Git-backed Markdown memory shared between agents.
+- [Zibaldone](https://portfolio.organizer.solutions/zibaldone/): an intentional knowledge base for AI conversations.
+- [CodexHost](https://github.com/BytePioneer-AI/codex-host): several coding agents in one interface, with group chats.
+
+DysonSphere aims to bring intentional memory, temporary conversations, multi-agent sessions and a visual map into one experience.
+
+## Contributing
+
+The project is still being designed. Ideas and criticism are welcome in the issues.
+
+## License
+
+To be decided before the first release.
+
+---
+
+The name refers to the [Dyson sphere](https://en.wikipedia.org/wiki/Dyson_sphere), the hypothetical structure described by physicist Freeman Dyson. This project is not affiliated with Dyson Ltd or with the game *Dyson Sphere Program*.
