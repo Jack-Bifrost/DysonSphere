@@ -119,6 +119,12 @@ Do not expose the server directly to the internet.
 
 The first versions will suit people who already use command-line agents. Making installation easy for everyone else is a goal, not something we can promise at the start.
 
+## Design documents
+
+- [Implementation plan](docs/PLAN.md)
+- [Proposed architecture](docs/ARCHITECTURE.md)
+- [Draft knowledge contract](docs/KNOWLEDGE.md)
+
 ## What it is not
 
 - An AI model. It works with agents you already use.

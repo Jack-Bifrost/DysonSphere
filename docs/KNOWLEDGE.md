@@ -1,0 +1,60 @@
+# Draft knowledge contract
+
+> **Design status: version 1 draft, not a released format.** This is the proposed portable contract for the [README](../README.md). [Plan](PLAN.md) Phase 1 must validate it with real migration and resume exercises; the [architecture](ARCHITECTURE.md) defines the write boundary. A note remains useful as ordinary Markdown without DysonSphere.
+
+## Repository and identity
+
+The knowledge repository contains UTF-8 Markdown files and Git history. Top-level directories are areas: `learning/`, `projects/`, `decisions/` and `references/` are suggested names, not mandatory categories. A folder may hold a project and its related notes. The read-only map derives area membership from folder paths, node labels from front matter and edges from links. It can rebuild from files at any time. An optional root `INDEX.md` is a human-readable entry point with ordinary links; it is not a second source of truth or a required registry.
+
+Each note has one stable `name` identifier, unique across the repository, using lowercase letters, digits and hyphens, beginning with a letter. Renaming or moving a file does not change `name`. A name change is a deliberate migration that updates every `[[name]]` reference in the same approved transaction. `description` is a one-line plain-language summary. `metadata.type` is one of `user`, `feedback`, `project`, `reference`, `decision`, `learning` or `checkpoint` in version 1; extensions may use a namespaced value such as `example.custom`, which an older reader displays without special behavior. The first four values preserve compatibility with simple existing `name` / `description` / `metadata.type` notes. `metadata.schema` is optional for imported notes and defaults to `1`; writers emit it on new or changed notes. No provider, machine path or secret is part of the schema.
+
+Example, entirely fictional, at `projects/aurora-garden/index.md`:
+
+```markdown
+---
+name: aurora-garden
+description: A small community garden planning project
+metadata:
+  type: project
+  schema: 1
+---
+
+# Aurora Garden
+
+The planting calendar is described in [[spring-calendar]].
+
+## Resume checkpoint
+
+- Last verified: 2026-03-10
+- State: The draft layout is complete; the planting dates are unconfirmed.
+- Next step: Compare the draft with the current calendar file before editing it.
+- Verify against: The project's planting calendar and current task list.
+```
+
+The checkpoint is ordinary Markdown with four labeled bullets, not hidden chat state. `Last verified` is an ISO date for the last real check, not an automatic freshness claim. `State` separates verified work from uncertainty; `Next step` is one actionable suggestion; `Verify against` names the external source to inspect without embedding a machine-specific absolute path. A project may have its checkpoint in its main note or in a linked `metadata.type: checkpoint` note when it grows. Readers must tolerate missing checkpoints and say that no reliable next step is recorded.
+
+## Links and validation
+
+`[[name]]` is an internal link to the unique note with that `name`; ordinary relative Markdown links may point to a specific file or heading. Keep external URLs as Markdown links. The map uses both internal note links and relative Markdown links that resolve inside the knowledge repository; it never crawls external sites or project folders as knowledge nodes. A broken or ambiguous link is a diagnostic, not a reason to invent a target. Folder moves preserve `[[name]]` links but require updating affected relative links.
+
+Before an approved write, validate YAML parsing, required fields, supported schema version, unique names, safe relative paths, allowed metadata types, link resolution, and UTF-8 text. Reject unknown future schema versions for editing while still offering raw read access. Reject duplicate identifiers and paths escaping the repository, including symlinks that resolve outside it. A reader can index valid notes while reporting invalid ones; no automatic fix occurs during `/resume` or map browsing. Front matter is small metadata, not a place for transcripts, credentials or opaque application state.
+
+## Read and write commands
+
+`/resume <topic>` resolves the topic by `name`, title or a user-selected note, reads linked relevant notes and the checkpoint, then checks the actual project state through read-only operations when a project is available. It reports what the notes say, what it verified, any disagreement or unavailable check, and one proposed next step. It does not update notes, Git, files or operational tasks. If several topics match, ask the user to choose. A stale date is a cue to verify, not a reason to silently rewrite a checkpoint.
+
+`/update-memories` or an equivalent explicit request starts a proposed knowledge transaction. The user may narrow it to a decision, project or named note. The flow is:
+
+1. Capture the repository base commit and existing staged/unstaged state. Read only the requested conversation material, relevant notes and current project facts; distinguish observed facts from suggestions. Never mine all conversations or save automatically on close.
+2. Prepare only the affected note files and any required links or optional `INDEX.md` entry. Show a readable per-file diff, why each change is proposed, and any uncertainty. No knowledge file is changed yet.
+3. Ask for explicit confirmation of that exact diff and scope. Cancellation or rejection discards the proposal. If the base changed meanwhile, re-read and re-diff; approval of an old diff is invalid.
+4. Under a repository write lock, recheck the base, validate the full resulting note set, then apply the approved changes and make one Git commit containing only those paths. Keep unrelated staged/unstaged work out of the commit, for example through a separate index and path-scoped operation. Report the commit id and undo option. Never push automatically.
+5. If validation, file replacement or commit fails, report what changed, preserve unrelated work and offer a recoverable retry; do not claim success or delete the user's edits. The write path should use temporary files and atomic replacement where the filesystem supports it.
+
+Undo is a separate explicit request that shows the inverse diff and creates a new, scoped Git commit after confirmation. It refuses to overwrite later edits or reverse unrelated commits; conflicts require a reviewed merge. Git history retains old note content, so users should not treat deletion or undo as secure erasure. Concurrent updates are serialized and compare their base commit; a losing proposal is regenerated. Project file changes are outside this transaction and survive cancellation or memory undo.
+
+`/tidy-memories` comes later. It scans for duplicate names, stale checkpoints and broken links, shows proposed fixes as a diff and uses the same approval, validation, scoped commit and undo path. It must not infer that a note is obsolete solely from age. Agents' ordinary access remains read-only; the server's write API is only one part of enforcement because command-capable agents can bypass it without filesystem isolation (see [architecture](ARCHITECTURE.md)).
+
+## Migration and portability
+
+Import existing Markdown conservatively: parse notes with `name`, `description` and `metadata.type` as schema 1; leave their content and filenames intact. Build a report of duplicate names, missing fields, unresolved links and relative links that would break on a move. Offer a reviewed diff for fixes and optional checkpoint additions; never rewrite a whole repository merely to make it look uniform. Keep imported history and user edits. A fresh clone with no SQLite database must load notes, reconstruct links and offer `/resume` from the same files. Export is simply the Git repository; changing agent or host must not require a proprietary conversion.
