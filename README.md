@@ -135,6 +135,12 @@ Several projects explore parts of this idea and are worth a look:
 
 DysonSphere aims to bring intentional memory, temporary conversations, multi-agent sessions and a visual map into one experience.
 
+## AI full disclosure
+
+DysonSphere is designed and developed with **strong assistance from AI coding agents**, with humans leading the ideas, testing and debugging. We say this openly because it shapes how the project is built. If you are not happy with AI-developed code, this software is not for you.
+
+The acknowledgement is equally important: this project would not exist without [Orca](https://github.com/stablyai/orca), where the idea was born, thanks to antirez and [DwarfStar](https://github.com/antirez/ds4), which inspired this disclosure.
+
 ## Contributing
 
 The project is still being designed. Ideas and criticism are welcome in the issues.
