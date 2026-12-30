@@ -41,7 +41,7 @@ Before an approved write, validate YAML parsing, required fields, supported sche
 
 ## Read and write commands
 
-`/resume <topic>` resolves the topic by `name`, title or a user-selected note, reads linked relevant notes and the checkpoint, then checks the actual project state through read-only operations when a project is available. It reports what the notes say, what it verified, any disagreement or unavailable check, and one proposed next step. It does not update notes, Git, files or operational tasks. If several topics match, ask the user to choose. A stale date is a cue to verify, not a reason to silently rewrite a checkpoint.
+`/resume <topic>` resolves the topic by `name`, title or a user-selected note, reads linked relevant notes and the checkpoint, then checks the actual project state through read-only operations when a project is available. It reports what the notes say, what it verified, any disagreement or unavailable check, and one proposed next step. It does not update notes, Git, files or operational tasks. If several topics match, ask the user to choose. A stale date is a cue to verify, not a reason to silently rewrite a checkpoint. Start fresh uses this same read path with the current project and selected agents, without replaying managed chat history; it may offer a separate, explicitly approved update for unsaved decisions before the new session starts. Deleting the old chat is a later, separate choice, never part of a knowledge commit.
 
 `/update-memories` or an equivalent explicit request starts a proposed knowledge transaction. The user may narrow it to a decision, project or named note. The flow is:
 

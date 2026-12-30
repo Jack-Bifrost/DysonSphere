@@ -1,6 +1,6 @@
 # DysonSphere
 
-A self-hosted workspace where you think, learn and build with AI agents. Conversations are temporary. What you choose to keep becomes a knowledge base that belongs to you.
+A self-hosted workspace where you think, learn and build with AI agents. You choose how long conversations stay. What you choose to keep becomes a knowledge base that belongs to you.
 
 > **Status: design stage.** There is nothing to install yet. This README describes what we intend to build, and it will change.
 
@@ -16,7 +16,7 @@ One test guides every design choice:
 
 ## Principles
 
-- **Conversations are temporary.** Think out loud, change your mind, go off topic. Nothing needs tidying up afterwards.
+- **Conversation history is optional.** Think out loud, change your mind, go off topic. Choose when chats expire or delete them yourself.
 - **Memory is intentional.** Agents can read your knowledge at any time, but they write to it only when you ask.
 - **Work is persistent.** Code, documents and other files live in your project folders, not in a chat.
 - **Knowledge is yours.** It is plain Markdown in a Git repository. You can read it, edit it and move it without DysonSphere.
@@ -26,7 +26,9 @@ One test guides every design choice:
 
 ### Conversations
 
-Open a chat with a single agent to ask a question, do some research or work on a project. When you close it, it is gone.
+Open a chat with a single agent to ask a question, do some research or work on a project. Chats and Jam Sessions are temporary by default: you can end them explicitly, set an inactivity limit, or keep them locally until you delete them. You can change the retention setting; closing a window or losing a connection is not the same as ending a chat. History stays separate from saved knowledge, project files and tasks.
+
+**Start fresh** opens a new chat, or a new Jam with the same agents, using the current project and relevant saved notes. It does not replay the old transcript. You can first review unsaved decisions and explicitly approve a memory update, then check whether the new session can pick up the work before separately choosing whether to delete the old one. If the restart fails, the original remains available.
 
 ### Jam Sessions
 
@@ -56,25 +58,27 @@ The map is generated from the Markdown files. There is no separate database to k
 
 ### Example: a course that lasts months
 
-You study a subject with your agents over dozens of conversations. You ask questions, make mistakes and have exercises corrected. At the end of each session you run `/update-memories`.
+You study orbital mechanics with one agent or a Jam Session. After an exercise, you ask to save the bigger picture: your goal, why you chose a simulation approach, what still confuses you and the next step. Then you keep talking.
 
-Months later there is no chat history to search. You have the chapters, the exercises, the corrections and the next step. Any agent can continue from there, including one that was not part of the earlier conversations.
+One answer raises a question about numerical error. You open a temporary deep dive from that answer, with the relevant context up to that point, initially read-only. Its messages do not enter the main chat. When you finish, you can discard it, preview a short summary and bring that summary back to the chat without saving it to memory, or propose a memory update that you review and explicitly confirm. How much context can be carried into a deep dive still needs testing.
+
+Months later you open a new chat, perhaps with another agent, or use Start fresh to keep the same Jam participants. With `/resume`, they can recover the goal, decisions and reasons, open questions and next step from the relevant notes, then check the current project files. You could also try this with no chat history to see whether the notes are enough. This workflow is planned, not yet validated.
 
 ## What stays and what goes
 
 | | Where it lives | How long it lasts |
 |---|---|---|
-| Conversations | Server, temporarily | Until you close them |
+| Conversation history | Server, separate from knowledge | Until ended, inactive for your chosen period, or deleted, according to your setting |
 | Reminders and work in progress | Server | Until completed |
 | Code and documents | Your project folders | Until you delete them |
 | Knowledge | Markdown files in Git | Until you change or remove it |
 
 Some limits to be clear about:
 
-- "Temporary" describes what DysonSphere stores. AI providers have their own retention policies.
-- An open conversation may need a temporary local copy so that it can survive a crash. It should be deleted when you close the conversation.
+- Retention settings govern DysonSphere's local history, not AI providers' own retention policies.
+- Temporary conversations may need local recovery data to survive a crash. Explicit ending and expiry should remove DysonSphere's copies; persistent chats remain until deleted. Cleanup behavior still needs testing.
 - Git keeps history, so a deleted note can still be found in older commits.
-- If you close a conversation after changing files without updating your memories, DysonSphere should warn you once. It should never save anything silently.
+- Ending or deleting a conversation does not undo project file changes. If you changed files without updating your memories, DysonSphere should warn you once; it should never save anything silently.
 
 ## Architecture
 
@@ -113,7 +117,7 @@ Do not expose the server directly to the internet.
 
 1. **Knowledge:** note format, `/update-memories`, `/resume` and `/tidy-memories`, usable from existing agents.
 2. **Map:** browse areas, projects and notes, and resume from any of them.
-3. **Conversations:** temporary chats and Jam Sessions with Claude Code and Codex, on desktop and mobile.
+3. **Conversations:** chats and Jam Sessions with configurable retention and Start fresh, with Claude Code and Codex on desktop and mobile.
 4. **Actions:** reminders and automations.
 5. **Later:** more agents, local models, work spread across several computers, voice.
 
@@ -139,7 +143,7 @@ Several projects explore parts of this idea and are worth a look:
 - [Zibaldone](https://portfolio.organizer.solutions/zibaldone/): an intentional knowledge base for AI conversations.
 - [CodexHost](https://github.com/BytePioneer-AI/codex-host): several coding agents in one interface, with group chats.
 
-DysonSphere aims to bring intentional memory, temporary conversations, multi-agent sessions and a visual map into one experience.
+DysonSphere aims to bring intentional memory, configurable conversation history, multi-agent sessions and a visual map into one experience.
 
 ## AI full disclosure
 
