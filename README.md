@@ -24,15 +24,19 @@ One test guides every design choice:
 
 ## How it will work
 
+### Sessions and Knowledge
+
+Sessions are where work happens; Knowledge keeps the decisions you choose to carry forward. **Resume** uses a hint from you to find relevant notes and check current project files; **Update** distills a requested slice of work into those notes. The first desktop version includes a note index and search across names, descriptions and links, with sources and backlinks shown. You can open and edit one note at a time in the app; the interactive graph comes later.
+
 ### Conversations
 
 Open a chat with a single agent to ask a question, do some research or work on a project. Chats and Jam Sessions are temporary by default: you can end them explicitly, set an inactivity limit, or keep them locally until you delete them. You can change the retention setting; closing a window or losing a connection is not the same as ending a chat. History stays separate from saved knowledge, project files and tasks.
 
-**Start fresh** opens a new chat, or a new Jam with the same agents, using the current project and relevant saved notes. It does not replay the old transcript. You can first review unsaved decisions and explicitly approve a memory update, then check whether the new session can pick up the work before separately choosing whether to delete the old one. An optional, initially unchecked setting excludes the agents' own local memory from this check; project instructions may still load. If the restart fails, the original remains available.
+**Start fresh** opens a new chat, or a new Jam with the same agents, using the current project and relevant saved notes. It does not replay the old transcript. You can first review unsaved decisions and explicitly request a memory update, then check whether the new session can pick up the work before separately choosing whether to delete the old one. An optional, initially unchecked setting excludes the agents' own local memory from this check; project instructions may still load. If the restart fails, the original remains available.
 
 ### Jam Sessions
 
-A Jam Session is a conversation with several agents at once. By default everyone takes part: each agent forms its own opinion, then you get one combined answer that says where they disagree. You can still address a single agent by name.
+A Jam Session is a conversation with a variable number of agents, including several instances from the same provider. By default everyone takes part: each agent forms its own opinion, then you get one combined answer that says where they disagree. You can still address a single agent by name.
 
 When a Jam works on files, one agent makes the changes and the others review them.
 
@@ -42,9 +46,9 @@ Agents never write to your DysonSphere knowledge on their own initiative. You de
 
 | Command | What it does |
 |---|---|
-| `/update-memories` | Saves what was decided, corrects outdated notes and shows you the changes, with undo |
+| `/update-memories` | On request, distills decisions into notes, validates and commits only touched Knowledge files locally, then shows the final diff with undo; deletions and broad rewrites need prior confirmation |
 | `/resume <topic>` | Reads the notes, checks the actual state of the project and suggests the next step |
-| `/tidy-memories` | Finds duplicates, stale notes and broken links, and fixes them only after you approve |
+| `/tidy-memories` | Later, finds duplicate names, stale notes and broken links, then uses the same scoped Update rules for requested fixes |
 
 You can be specific: `/update-memories only the decision about the database`.
 
@@ -52,17 +56,17 @@ DysonSphere's own tools will write to your knowledge only through these commands
 
 ### Knowledge map
 
-A visual map of what you know, grouped into areas with their own icons and colors: learning paths, projects, decisions, references. Open a project to see its notes, how they connect and where you left off, then resume it in a chat or a Jam Session.
+A planned interactive graph of what you know, grouped into areas with their own icons and colors: learning paths, projects, decisions, references. Open and edit a note, follow the same links and backlinks available to agents, or resume a project in a chat or Jam Session. This follows the first desktop version and planned Jam work.
 
 The map is generated from the Markdown files. There is no separate database to keep in sync.
 
-The same screen will have a separate area for **agent notes**: what each agent chose to remember by itself while working in DysonSphere. You can read them, clear them, or save a useful one to your knowledge through the usual review and confirmation.
+The same screen will have a separate area for **agent notes**: what each agent chose to remember by itself while working in DysonSphere. You can read them, clear them after confirmation, or explicitly request that a useful one be added to Knowledge through Update.
 
 ### Example: a course that lasts months
 
 You study orbital mechanics with one agent or a Jam Session. After an exercise, you ask to save the bigger picture: your goal, why you chose a simulation approach, what still confuses you and the next step. Then you keep talking.
 
-One answer raises a question about numerical error. You open a temporary deep dive from that answer, with a visible, bounded selection of context through that point and the current file state, initially read-only. Its messages do not enter the main chat, and it does not use the agent's own local memory. When you finish, you can discard it, preview a short summary and bring that summary back to the chat without saving it to memory, or propose a memory update that you review and explicitly confirm. If the context will not fit, you choose what to include or summarize; this flow still needs testing.
+One answer raises a question about numerical error. You open a temporary deep dive from that answer, with a visible, bounded selection of context through that point and the current file state, initially read-only. Its messages do not enter the main chat, and it does not use the agent's own local memory. When you finish, you can discard it, preview a short summary and bring that summary back to the chat without saving it to memory, or explicitly request an Update from a proposed memory change. If the context will not fit, you choose what to include or summarize; this flow still needs testing.
 
 Months later you open a new chat, perhaps with another agent, or use Start fresh to keep the same Jam participants. With `/resume`, they can recover the goal, decisions and reasons, open questions and next step from the relevant notes, then check the current project files. You could also try this with no chat history to see whether the notes are enough. This workflow is planned, not yet validated.
 
@@ -118,16 +122,16 @@ Do not expose the server directly to the internet.
 
 ## Roadmap
 
-1. **First desktop version:** single-agent chat, user-directed resume and explicit knowledge updates, with note list and search.
+1. **First desktop version:** single-agent chat through Claude Code or Codex, user-directed resume and explicit knowledge updates, with note index, sourced search and manual note editing.
 2. **Collaboration:** Jam Sessions with a variable number of agents, then temporary side conversations and Start fresh.
-3. **Map proposal:** assess a visual map derived from notes and links after list and search work well.
+3. **Interactive graph:** browse and edit notes through the same links and backlinks agents use.
 4. **Optional Docker host:** connect other devices after the desktop core is proven locally.
 5. **Actions:** reminders and automations.
 6. **Later:** more agents, local models, work spread across several computers, voice.
 
 The first versions will suit people who already use command-line agents. Making installation easy for everyone else is a goal, not something we can promise at the start.
 
-The [first desktop increment](docs/FIRST_VERSION.md) starts with one agent, user-directed resume, explicit knowledge updates, and note list and search. Jam and side conversations follow; a knowledge graph is a later proposal. [Phase 0 research](docs/research/phase-0/RESULTS-0.4.md) supports feasibility on synthetic tasks, not a released feature.
+The [first desktop increment](docs/FIRST_VERSION.md) starts with a single-agent chat using either supported adapter, user-directed resume, explicit knowledge updates, and note list, search and manual editing. Jam and side conversations follow; the interactive graph follows them. [Phase 0 research](docs/research/phase-0/RESULTS-0.4.md) is archived at the public [`phase-0-spike` tag](https://github.com/Jack-Bifrost/DysonSphere/tree/phase-0-spike) and supports feasibility on synthetic tasks, not a released feature.
 
 ## Design documents
 
