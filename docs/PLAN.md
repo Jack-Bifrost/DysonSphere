@@ -16,6 +16,8 @@ Ship an installable desktop application first. Sessions and Knowledge meet throu
 | 5. Actions | 5: Actions | Persistent operational store and authorization model | Reminders and automations with inspectable schedules, owner approvals and cancellation. Pass when completion and restart preserve only intended operational state, and actions cannot write knowledge without the explicit update flow. |
 | Later | 6: Later | Evidence from earlier phases | Additional agents, local models, work across computers and voice, each with its own acceptance gate. |
 
+The interactive graph is a confirmed product direction. Its proposed delivery order is after the Jam and other Phase 2 collaboration work, in Phase 3.
+
 ## Phase 0: disposable headless spike
 
 The original spike used disposable fixtures, isolated provider configuration and synthetic markers. Its reports are archived in [research/phase-0](research/phase-0/RESULTS.md); they measure particular versions, settings and short tasks, not production behavior. The test definitions below are historical context. Configurable retention, persistent history and the full Start fresh flow remain product work.
