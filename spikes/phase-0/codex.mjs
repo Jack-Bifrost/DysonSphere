@@ -8,7 +8,7 @@ const EXE = path.join(WORK, 'codex/node_modules/@openai/codex-win32-x64/vendor/x
 export async function openCodex({ dirs, persist = false, nativeMemory = false, defaults = false, approve = () => false, exe = EXE, flags, thread = {}, home = HOMES.codex }) {
   const args = flags ? (flags.includes('app-server') ? flags : ['app-server', ...flags]) : defaults ? ['app-server'] : ['app-server', nativeMemory ? '--enable' : '--disable', 'memories', '--disable', 'hooks', '--disable', 'plugins', '--disable', 'shell_snapshot'];
   const child = spawn(exe, args, { cwd: dirs.project, env: childEnv({ CODEX_HOME: home, TEMP: dirs.tmp, TMP: dirs.tmp }), stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
-  let next = 1, stderr = '', current = null, exited = false; const pending = new Map(), approvals = [], tools = [], notices = [];
+  let lastTotal = null, next = 1, stderr = '', current = null, exited = false; const pending = new Map(), approvals = [], tools = [], notices = [];
   const send = (o) => { if (!exited) child.stdin.write(JSON.stringify(o) + '\n'); };
   const rpc = (method, params) => new Promise((resolve, reject) => { if (exited) return reject(new Error('process exited')); const id = next++; pending.set(id, { resolve, reject }); send({ id, method, params }); });
   const settle = (r) => { const c = current; current = null; c?.resolve(r); };
@@ -27,12 +27,13 @@ export async function openCodex({ dirs, persist = false, nativeMemory = false, d
     if (/warning|deprecation/i.test(m.method)) notices.push(`${m.method}: ${m.params?.message ?? m.params?.summary ?? ''}`);
     if (m.method === 'item/completed' && /^(commandExecution|fileChange)$/.test(m.params.item.type)) { const i = m.params.item; tools.push({ name: i.type, error: i.status !== 'completed', status: i.status, input: i.command, output: i.aggregatedOutput }); }
     if (!current) return;
+    if (m.method === 'thread/tokenUsage/updated') { const u = m.params.tokenUsage.total; current.base ??= lastTotal; lastTotal = u; current.usage = { input: u.inputTokens - (current.base?.inputTokens ?? 0), cached: u.cachedInputTokens - (current.base?.cachedInputTokens ?? 0), output: u.outputTokens - (current.base?.outputTokens ?? 0) }; }
     if (m.method === 'turn/started') current.turnId = m.params.turn.id;
-    if (m.method === 'item/agentMessage/delta') { current.partial += m.params.delta; current.onDelta?.(); }
+    if (m.method === 'item/agentMessage/delta') { current.partial += m.params.delta; current.onDelta?.(current.partial); }
     if (m.method === 'item/completed' && m.params.item.type === 'agentMessage') current.last = m.params.item.text;
     if (m.method === 'turn/completed') {
       const t = m.params.turn, ok = t.status === 'completed';
-      settle({ status: current.stop ?? (ok ? 'completed' : t.status === 'interrupted' ? 'interrupted' : 'failed'), text: ok ? current.last ?? '' : '', partial: current.partial, native: { subtype: t.status, detail: t.error?.message } });
+      settle({ status: current.stop ?? (ok ? 'completed' : t.status === 'interrupted' ? 'interrupted' : 'failed'), text: ok ? current.last ?? '' : '', partial: current.partial, usage: current.usage, native: { subtype: t.status, detail: t.error?.message } });
     }
   });
   const server = await rpc('initialize', { clientInfo: { name: 'dysonsphere_spike', title: 'DysonSphere spike', version: '0.0.0' }, capabilities: { experimentalApi: true, requestAttestation: false } });

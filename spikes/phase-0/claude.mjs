@@ -36,10 +36,10 @@ export async function openClaude({ dirs, persist = false, nativeMemory = false, 
           if (b.type === 'tool_result') { const t = tools.find((v) => v.id === b.tool_use_id); if (t) { t.error = !!b.is_error; t.output = JSON.stringify(b.content); } }
         }
         if (!current) continue;
-        if (m.type === 'stream_event' && m.event?.delta?.type === 'text_delta') { current.partial += m.event.delta.text; current.onDelta?.(); }
+        if (m.type === 'stream_event' && m.event?.delta?.type === 'text_delta') { current.partial += m.event.delta.text; current.onDelta?.(current.partial); }
         if (m.type === 'result') {
           const ok = m.subtype === 'success' && !m.is_error;
-          settle({ status: current.stop ?? (ok ? 'completed' : 'failed'), text: ok ? m.result : '', partial: current.partial, native: { subtype: m.subtype, terminal: m.terminal_reason, detail: ok ? undefined : (m.result ?? m.errors?.join('; ')) } });
+          settle({ status: current.stop ?? (ok ? 'completed' : 'failed'), text: ok ? m.result : '', partial: current.partial, usage: m.usage && { input: (m.usage.input_tokens ?? 0) + (m.usage.cache_read_input_tokens ?? 0) + (m.usage.cache_creation_input_tokens ?? 0), cached: m.usage.cache_read_input_tokens ?? 0, output: m.usage.output_tokens, sessionCostUsd: m.total_cost_usd }, native: { subtype: m.subtype, terminal: m.terminal_reason, detail: ok ? undefined : (m.result ?? m.errors?.join('; ')) } });
         }
       }
       settle({ status: 'failed', text: '', partial: current?.partial, native: { detail: 'stream ended before a result' } });
@@ -47,8 +47,9 @@ export async function openClaude({ dirs, persist = false, nativeMemory = false, 
   })();
   return {
     agent: 'claude', approvals, tools, sessionId: () => init?.session_id, memoryDir: () => init?.memory_paths?.auto, pid: () => child?.pid, stderr: () => stderr,
-    info: () => ({ version: init?.claude_code_version, model: init?.model, tools: init?.tools?.length, mcp: init?.mcp_servers?.length, plugins: init?.plugins?.length, memoryPaths: init?.memory_paths ? Object.keys(init.memory_paths) : [], mcpNames: init?.mcp_servers?.map((v) => v.name), apiKeySource: init?.apiKeySource }),
+    info: () => ({ version: init?.claude_code_version, model: init?.model, tools: init?.tools?.length, toolNames: init?.tools, mcp: init?.mcp_servers?.length, plugins: init?.plugins?.length, memoryPaths: init?.memory_paths ? Object.keys(init.memory_paths) : [], mcpNames: init?.mcp_servers?.map((v) => v.name), apiKeySource: init?.apiKeySource }),
     turn(text, { timeoutMs = 60000, onDelta } = {}) {
+      if (exited) return Promise.resolve({ status: 'failed', text: '', partial: '', native: { detail: 'process exited' } });
       return new Promise((resolve) => {
         const timer = setTimeout(() => { if (current) { current.stop = 'timed_out'; q.interrupt().catch(() => {}); setTimeout(() => { if (current === me) settle({ status: 'timed_out', text: '', partial: me.partial, native: { detail: 'no result after interrupt' } }); }, 8000).unref(); } }, timeoutMs);
         const me = current = { partial: '', onDelta, resolve: (r) => { clearTimeout(timer); resolve(r); } };

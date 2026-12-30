@@ -1,6 +1,6 @@
 # Phase 0 results: 0.1 and 0.2
 
-> Run on 2026-12-30. Tests 0.3 and 0.4 have not been run, so Phase 0 has not passed yet. Findings apply to the versions and settings below.
+> Run on 2026-12-30. For the later tests and the whole phase see the [matrix](RESULTS-0.4.md#phase-0-matrix). Findings apply to the versions and settings below.
 
 **Outcome:** 0.1 and 0.2 passed for both agents, within the limits listed at the end.
 
@@ -63,7 +63,7 @@ Native memory:
 
 ## Open question for 0.3
 
-Not tested yet; this comes from the installed types and schema. Claude's native fork needs a saved session, which `persistSession: false` rules out. Codex documents `thread/fork` as loading the thread from disk, and an ephemeral thread has no path. Side conversations may therefore need either a bounded context replay by the host, or a temporary transcript that DysonSphere deletes and accounts for.
+**Answered by [0.3](RESULTS-0.3.md):** a context package built by the host works, so neither a provider fork nor a temporary transcript is needed. The original question, from the installed types and schema: Claude's native fork needs a saved session, which `persistSession: false` rules out. Codex documents `thread/fork` as loading the thread from disk, and an ephemeral thread has no path. Side conversations may therefore need either a bounded context replay by the host, or a temporary transcript that DysonSphere deletes and accounts for.
 
 ## Limits
 

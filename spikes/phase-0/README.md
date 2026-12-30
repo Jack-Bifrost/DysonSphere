@@ -1,6 +1,6 @@
 # Phase 0 spike (disposable)
 
-Headless experiments for [Phase 0](../../docs/PLAN.md) of the plan. This is not product code. It covers [0.1 and 0.2](RESULTS.md) and [0.2b](RESULTS-0.2b.md), within the limits stated in each report. Checks 0.3 and 0.4 have not run.
+Headless experiments for [Phase 0](../../docs/PLAN.md) of the plan. This is not product code. It covers [0.1 and 0.2](RESULTS.md), [0.2b](RESULTS-0.2b.md), [0.3](RESULTS-0.3.md) and [0.4](RESULTS-0.4.md), within the limits stated in each report. The last one also has the matrix for the whole phase.
 
 Everything the spike generates (agent installs, provider configuration, scratch projects, reports) stays outside the repository, in `%LOCALAPPDATA%\dysonsphere-spike` or the folder set in `SPIKE_WORK`.
 
@@ -23,6 +23,8 @@ The isolated folders need their own sign-in. Do not copy credentials from your n
 node run.mjs                                  all scenarios, both agents
 node run.mjs --agent codex --only main,crash  a subset
 node run-0.2b.mjs                             0.2b, same options, about four minutes
+node run-0.3.mjs                              0.3, same options
+node run-0.4.mjs --lead codex --repeat 3      0.4, both agents always take part
 node show.mjs <report.json>                    evidence recorded in a report
 ```
 
@@ -30,8 +32,8 @@ node show.mjs <report.json>                    evidence recorded in a report
 
 `SPIKE_CLAUDE_MODEL` and `SPIKE_CODEX_MODEL` select a model. Markers are random, never printed, and appear in reports only as short hashes. The `control` scenario turns persistence on and must find its marker; otherwise a clean disk scan proves nothing.
 
-## Next handoff: 0.3 and 0.4
+Run 0.3 and 0.4 one after the other: both plant a temporary note in the isolated Codex memory. Codex tests use the plan's limits; `run-0.4.mjs` prints the percentage before and after, and refuses to start at 90% or more.
 
-The 0.2b decision is recorded in [RESULTS-0.2b.md](RESULTS-0.2b.md): no enforced write boundary; detection, warning and confirmed undo.
+## Status
 
-Then test **0.3** with visible bounded context through a selected earlier answer, current file state, no native-memory access, read-only tools and no new disk transcript; test all three exits, leakage in both directions, answer quality and cost. A disk-transcript fallback needs a separate design decision. Then test **0.4** with one synthesis, one writer and reviewers, and a fresh cross-agent restart using saved versus unsaved markers with native-memory reads and writes disabled. Do not treat the existing measurements as results for these checks.
+All five tests have run. The [proposed decision](RESULTS-0.4.md#phase-0-matrix) needs independent review and the owner's approval before the Phase 0 gate closes.

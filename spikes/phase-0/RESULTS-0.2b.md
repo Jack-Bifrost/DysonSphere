@@ -1,6 +1,6 @@
 # Phase 0 results: 0.2b, native-memory boundary
 
-> Run on 2026-12-30 on Windows 11 x64 with Claude Code 2.1.358 (Agent SDK 0.3.358, claude-haiku-5-5) and Codex 0.180.0 (gpt-6.3-astra). Synthetic Knowledge, homes, hooks and markers only. 0.3 and 0.4 have not been run.
+> Run on 2026-12-30 on Windows 11 x64 with Claude Code 2.1.358 (Agent SDK 0.3.358, claude-haiku-5-5) and Codex 0.180.0 (gpt-6.3-astra). Synthetic Knowledge, homes, hooks and markers only. Later tests: [0.3](RESULTS-0.3.md) and [0.4](RESULTS-0.4.md).
 
 **Outcome:** both agents can be kept out of Knowledge, but only with a filesystem boundary. Settings, approvals and redirects alone are not enough. The boundary that worked is intrusive, so the owner chose detection and undo instead (see Decision).
 
